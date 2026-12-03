@@ -1,0 +1,35 @@
+# Daily refresh job for the D365 F&O finance pipeline.
+
+resources:
+  jobs:
+    d365_finance_daily_refresh:
+      name: d365_finance_daily_refresh
+
+      trigger:
+        # Run this job every day, exactly one day from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
+        periodic:
+          interval: 1
+          unit: DAYS
+        # Paused while the dev pipeline owns the tables (test data). Remove this line and
+        # re-deploy when the prod pipeline should take over daily refreshes.
+        pause_status: PAUSED
+
+      #email_notifications:
+      #  on_failure:
+      #    - your_email@example.com
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+
+      tasks:
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.d365_finance_etl.id}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
