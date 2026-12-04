@@ -132,8 +132,16 @@ def financial_kpis_monthly():
         coalesce(proj_monthly["project_margin_pct"], lit(0)).alias("project_margin_pct")
     )
     
-    # Cross join AR summary (one row, so safe to cross join)
-    result = kpis_with_projects.crossJoin(ar_monthly).select(
+    # Join AR summary (single-row aggregate) on a literal join key.
+    # An INNER JOIN with an explicit condition replaces the former CROSS join,
+    # allowing this materialized view to refresh incrementally instead of
+    # being fully recomputed on every pipeline update.
+    ar_monthly = ar_monthly.withColumn("ar_join_key", lit(1))
+    result = kpis_with_projects.withColumn("ar_join_key", lit(1)).join(
+        ar_monthly,
+        "ar_join_key",
+        "inner"
+    ).select(
         # Period dimensions
         "fiscal_year",
         "fiscal_month",

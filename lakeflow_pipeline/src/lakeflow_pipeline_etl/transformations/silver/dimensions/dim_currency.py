@@ -4,6 +4,10 @@ Silver Layer: Currency Dimension
 Currency master data dimension with conversion helper information.
 Consolidates all currencies used across the organization.
 
+Exchange rates to USD come from two sources, in priority order:
+1. Live rates from open.er-api.com (bronze_raw.exchange_rate_api, refreshed each run)
+2. D365 F&O exchange rates (bronze_raw.exchange_rate)
+
 Target: solarafrica_finance.silver.dim_currency
 """
 
@@ -59,6 +63,14 @@ def dim_currency():
     # Get all unique currencies from exchange rates
     exchange_rate = spark.read.table(f"{CATALOG_NAME}.{BRONZE_SCHEMA}.exchange_rate")
     
+    # Live rates from the exchange rate API (snapshot refreshed each pipeline run)
+    exchange_rate_api = spark.read.table(f"{CATALOG_NAME}.{BRONZE_SCHEMA}.exchange_rate_api")
+    api_rates = exchange_rate_api.select(
+        trim(col("FROMCURRENCYCODE")).alias("currency_code"),
+        col("EXCHANGERATE").alias("api_exchange_rate_to_usd"),
+        col("VALIDFROM").alias("api_exchange_rate_date")
+    )
+    
     from_currencies = exchange_rate.select(
         trim(upper(col("FROMCURRENCYCODE"))).alias("currency_code")
     ).distinct()
@@ -67,8 +79,9 @@ def dim_currency():
         trim(upper(col("TOCURRENCYCODE"))).alias("currency_code")
     ).distinct()
     
-    # Union and deduplicate
-    all_currencies = from_currencies.union(to_currencies).distinct()
+    # Union and deduplicate (includes currencies seen only in live API rates)
+    api_currencies = api_rates.select("currency_code").distinct()
+    all_currencies = from_currencies.union(to_currencies).union(api_currencies).distinct()
     
     # Get latest exchange rates to USD for each currency
     # Filter for rates where TOCURRENCYCODE is USD
@@ -86,11 +99,19 @@ def dim_currency():
         .filter(col("row_num") == 1) \
         .drop("row_num")
     
-    # Join currencies with their latest rates
-    currencies_with_rates = all_currencies.alias("curr").join(
-        latest_rates.alias("rate"),
-        col("curr.currency_code") == col("rate.currency_code"),
-        "left"
+    # Join currencies with live API rates and D365 rates (API takes precedence)
+    currencies_with_rates = (
+        all_currencies.alias("curr")
+        .join(
+            api_rates.alias("api_rate"),
+            col("curr.currency_code") == col("api_rate.currency_code"),
+            "left"
+        )
+        .join(
+            latest_rates.alias("rate"),
+            col("curr.currency_code") == col("rate.currency_code"),
+            "left"
+        )
     )
     
     # Enrich with currency attributes
@@ -138,13 +159,27 @@ def dim_currency():
         F.when(col("curr.currency_code").isin(["KES", "NGN", "TZS", "UGX"]), 0)
         .otherwise(2).alias("decimal_places"),
         
-        # Exchange rate to USD (default to 1.0 for USD itself or when rate not found)
+        # Exchange rate to USD: live API rate first, then D365 rate, default 1.0
         F.when(col("curr.currency_code") == "USD", F.lit(1.0))
-        .otherwise(F.coalesce(col("rate.exchange_rate_to_usd"), F.lit(1.0)))
+        .otherwise(
+            F.coalesce(
+                col("api_rate.api_exchange_rate_to_usd"),
+                col("rate.exchange_rate_to_usd"),
+                F.lit(1.0)
+            )
+        )
         .alias("exchange_rate_to_usd"),
         
-        # Exchange rate date
-        col("rate.exchange_rate_date")
+        # Exchange rate date (from whichever source supplied the rate)
+        F.coalesce(col("api_rate.api_exchange_rate_date"), col("rate.exchange_rate_date"))
+        .alias("exchange_rate_date"),
+        
+        # Where the rate came from
+        F.when(col("curr.currency_code") == "USD", F.lit("BASE"))
+        .when(col("api_rate.api_exchange_rate_to_usd").isNotNull(), F.lit("LiveAPI"))
+        .when(col("rate.exchange_rate_to_usd").isNotNull(), F.lit("D365"))
+        .otherwise(F.lit("DEFAULT"))
+        .alias("exchange_rate_source"),
     )
     
     return result

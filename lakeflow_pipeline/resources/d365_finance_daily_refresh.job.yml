@@ -29,6 +29,15 @@ resources:
           pipeline_task:
             pipeline_id: ${resources.pipelines.d365_finance_etl.id}
 
+          email_notifications:
+            on_failure:
+              - tatendasasu@gmail.com
+          max_retries: 2
+          min_retry_interval_millis: 1200000
+          notification_settings:
+            alert_on_last_attempt: false
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
       environments:
         - environment_key: default
           spec:
