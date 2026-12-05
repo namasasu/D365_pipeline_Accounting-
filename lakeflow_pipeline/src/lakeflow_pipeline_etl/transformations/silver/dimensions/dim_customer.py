@@ -19,6 +19,24 @@ BRONZE_SCHEMA = "bronze_raw"
 @dp.materialized_view(
     name=f"{CATALOG_NAME}.{SILVER_SCHEMA}.dim_customer",
     comment="Customer dimension with demographics, contact info, and payment terms",
+    # PII masks (data governance framework §3): name, city, credit_limit masked
+    # for principals outside data_engineers/finance; owner + pipeline run-as bypass.
+    # NOTE: MVs do not support ALTER ... SET MASK (verified); masks must be declared
+    # here in the schema DDL. Update this DDL if the source schema evolves (BYOD).
+    schema="""
+        customer_id STRING,
+        customer_name STRING MASK solarafrica_finance.default.mask_name,
+        customer_group STRING,
+        country STRING,
+        city STRING MASK solarafrica_finance.default.mask_city,
+        payment_terms STRING,
+        customer_currency STRING,
+        credit_limit BIGINT MASK solarafrica_finance.default.mask_credit,
+        is_blocked BOOLEAN,
+        account_status STRING,
+        modified_datetime TIMESTAMP,
+        _ingestion_timestamp TIMESTAMP
+    """,
     table_properties={
         "delta.enableChangeDataFeed": "true",
         "delta.autoOptimize.optimizeWrite": "true",

@@ -16,6 +16,26 @@ from transformations.bronze._config import (
 @dp.materialized_view(
     name=f"{CATALOG_NAME}.{BRONZE_SCHEMA}.cust_table",
     comment="Customer master data from D365 F&O (via BYOD)",
+    # PII masks (data governance framework §3): NAME, CITY, CREDITMAX masked for
+    # principals outside data_engineers; owner + pipeline run-as bypass.
+    # NOTE: MVs do not support ALTER ... SET MASK (verified); masks must be declared
+    # here in the schema DDL. Update this DDL when the real BYOD CustTable lands.
+    schema="""
+        ACCOUNTNUM STRING,
+        BLOCKED BIGINT,
+        CITY STRING MASK solarafrica_finance.default.mask_city,
+        COUNTRY STRING,
+        CREDITMAX BIGINT MASK solarafrica_finance.default.mask_credit,
+        CURRENCY STRING,
+        CUSTGROUP STRING,
+        MODIFIEDDATETIME TIMESTAMP,
+        NAME STRING MASK solarafrica_finance.default.mask_name,
+        PAYMTERMID STRING,
+        RECID BIGINT,
+        _ingestion_timestamp TIMESTAMP,
+        _ingestion_date DATE,
+        _source_system STRING
+    """,
     table_properties={
         "delta.enableChangeDataFeed": "true",
         "delta.autoOptimize.optimizeWrite": "true",
