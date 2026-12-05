@@ -15,6 +15,13 @@ resources:
         - glob:
             include: ../src/lakeflow_pipeline_etl/transformations/**
 
+      # Unit tests (pytest) executed as test-only updates. The tests folder sits
+      # outside the transformations glob, so it is never picked up as pipeline source.
+      testing:
+        sources:
+          - glob:
+              include: ../src/lakeflow_pipeline_etl/tests/**
+
       environment:
         dependencies:
           # We include every dependency defined by pyproject.toml by defining an editable environment
