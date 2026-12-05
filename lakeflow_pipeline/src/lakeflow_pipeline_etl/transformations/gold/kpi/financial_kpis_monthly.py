@@ -31,6 +31,11 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL")
+@dp.expect("fiscal_period_present", "fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("revenue_present", "total_revenue IS NOT NULL")
+@dp.expect("assets_present", "total_assets IS NOT NULL")
 def financial_kpis_monthly():
     """
     Builds comprehensive executive KPI dashboard combining all financial metrics.

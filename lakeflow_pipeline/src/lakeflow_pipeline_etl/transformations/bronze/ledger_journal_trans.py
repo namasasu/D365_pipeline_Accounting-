@@ -23,6 +23,13 @@ from transformations.bronze._config import (
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("journal_number_present", "JOURNALNUM IS NOT NULL AND TRIM(JOURNALNUM) != ''")
+@dp.expect("account_present", "ACCOUNTNUM IS NOT NULL")
+@dp.expect("currency_present", "CURRENCYCODE IS NOT NULL AND LENGTH(CURRENCYCODE) = 3")
+@dp.expect("trans_date_present", "TRANSDATE IS NOT NULL")
+@dp.expect("amounts_present", "AMOUNTCURDEBIT IS NOT NULL AND AMOUNTCURCREDIT IS NOT NULL")
+
 def ledger_journal_trans():
     """
     Ingests journal transactions with incremental load based on MODIFIEDDATETIME.

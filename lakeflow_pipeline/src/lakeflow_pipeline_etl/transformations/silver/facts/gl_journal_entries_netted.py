@@ -30,6 +30,13 @@ SILVER_SCHEMA = "silver"
         "delta.enableChangeDataFeed": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+# Vacuous while the placeholder returns 0 rows; active once line-level BYOD data lands.
+@dp.expect("journal_number_present", "journal_number IS NOT NULL")
+@dp.expect("posting_date_present", "posting_date IS NOT NULL")
+@dp.expect("amount_usd_present", "amount_usd IS NOT NULL")
+@dp.expect("valid_debit_credit", "debit_credit IN ('Debit', 'Credit')")
+
 def gl_journal_entries_netted():
     """
     Placeholder for GL journal entries table.

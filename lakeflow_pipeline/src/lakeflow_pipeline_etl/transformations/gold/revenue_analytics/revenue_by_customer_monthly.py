@@ -27,6 +27,13 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL AND fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("customer_id_present", "customer_id IS NOT NULL")
+@dp.expect("revenue_present", "monthly_revenue IS NOT NULL")
+@dp.expect("invoice_count_present", "invoice_count > 0")
+@dp.expect("concentration_range", "revenue_concentration_pct BETWEEN 0 AND 100")
+
 def revenue_by_customer_monthly():
     """
     Builds monthly revenue analysis by customer.

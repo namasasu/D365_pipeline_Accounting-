@@ -25,6 +25,13 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("project_id_present", "project_id IS NOT NULL")
+@dp.expect("revenue_present", "total_revenue IS NOT NULL")
+@dp.expect("cost_present", "total_cost IS NOT NULL")
+@dp.expect("gross_margin_consistency", "gross_margin = total_revenue - total_cost")
+@dp.expect("transactions_present", "transaction_count > 0")
+
 def project_profitability_summary():
     """
     Builds project profitability summary aggregating all transactions by project.

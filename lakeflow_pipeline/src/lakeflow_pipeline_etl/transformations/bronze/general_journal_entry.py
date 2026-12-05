@@ -23,6 +23,12 @@ from transformations.bronze._config import (
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("journal_number_present", "JOURNALNUM IS NOT NULL AND TRIM(JOURNALNUM) != ''")
+@dp.expect("accounting_date_present", "ACCOUNTINGDATE IS NOT NULL")
+@dp.expect("document_date_present", "DOCUMENTDATE IS NOT NULL")
+@dp.expect("posting_layer_present", "POSTINGLAYER IS NOT NULL")
+
 def general_journal_entry():
     """
     Ingests journal entry headers with incremental load based on MODIFIEDDATETIME.

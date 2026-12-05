@@ -23,6 +23,12 @@ from transformations.bronze._config import (
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("dimension_attribute_present", "DIMENSIONATTRIBUTE IS NOT NULL AND TRIM(DIMENSIONATTRIBUTE) != ''")
+@dp.expect("dimension_value_present", "VALUE IS NOT NULL AND TRIM(VALUE) != ''")
+@dp.expect("recid_present", "RECID IS NOT NULL")
+@dp.expect("modified_datetime_present", "MODIFIEDDATETIME IS NOT NULL")
+
 def dimension_attribute_value():
     """
     Ingests dimension attribute values with incremental load based on MODIFIEDDATETIME.

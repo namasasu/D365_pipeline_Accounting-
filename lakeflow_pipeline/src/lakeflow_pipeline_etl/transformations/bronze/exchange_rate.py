@@ -23,6 +23,13 @@ from transformations.bronze._config import (
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("valid_currency_pair", "FROMCURRENCYCODE IS NOT NULL AND LENGTH(FROMCURRENCYCODE) = 3 AND TOCURRENCYCODE IS NOT NULL AND LENGTH(TOCURRENCYCODE) = 3")
+@dp.expect("no_self_conversion", "FROMCURRENCYCODE != TOCURRENCYCODE")
+@dp.expect("valid_rate", "EXCHANGERATE IS NOT NULL AND EXCHANGERATE > 0")
+@dp.expect("rate_type_present", "EXCHANGERATETYPEID IS NOT NULL AND TRIM(EXCHANGERATETYPEID) != ''")
+@dp.expect("valid_from_present", "VALIDFROM IS NOT NULL")
+
 def exchange_rate():
     """
     Ingests exchange rates with incremental load based on MODIFIEDDATETIME.

@@ -27,6 +27,13 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL AND fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("project_id_present", "project_id IS NOT NULL")
+@dp.expect("revenue_present", "monthly_revenue IS NOT NULL")
+@dp.expect("cost_present", "monthly_cost IS NOT NULL")
+@dp.expect("margin_consistency", "monthly_margin = monthly_revenue - monthly_cost")
+
 def project_performance_monthly():
     """
     Builds monthly project performance metrics with period-over-period analysis.

@@ -26,6 +26,14 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("customer_id_present", "customer_id IS NOT NULL")
+@dp.expect("total_outstanding_present", "total_outstanding IS NOT NULL")
+@dp.expect("nonnegative_outstanding", "total_outstanding >= 0")
+@dp.expect("overdue_not_exceeding_total", "total_overdue <= total_outstanding")
+@dp.expect("valid_credit_risk_category", "credit_risk_category IN ('High Risk', 'Medium Risk', 'Low Risk', 'Watch List', 'Current')")
+@dp.expect("snapshot_date_present", "snapshot_date IS NOT NULL")
+
 def ar_aging_summary():
     """
     Builds AR aging summary by customer with aging bucket breakdowns.

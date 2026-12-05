@@ -26,6 +26,12 @@ GOLD_SCHEMA = "gold"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL AND fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("revenue_present", "total_revenue IS NOT NULL")
+@dp.expect("expenses_present", "total_all_expenses IS NOT NULL")
+@dp.expect("gross_profit_consistency", "gross_profit = total_revenue - cost_of_sales")
+
 def income_statement_monthly():
     """
     Builds monthly income statement from trial balance.

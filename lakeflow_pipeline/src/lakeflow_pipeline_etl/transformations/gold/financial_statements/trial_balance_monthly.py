@@ -27,6 +27,13 @@ SILVER_SCHEMA = "silver"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL AND fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("account_id_present", "account_id IS NOT NULL")
+@dp.expect("amounts_present", "total_debits IS NOT NULL AND total_credits IS NOT NULL")
+@dp.expect("net_balance_consistency", "net_balance = total_debits - total_credits")
+@dp.expect("valid_balance_side", "balance_side IN ('Debit', 'Credit', 'Zero')")
+
 def trial_balance_monthly():
     """
     Builds monthly trial balance aggregating GL entries by account and period.

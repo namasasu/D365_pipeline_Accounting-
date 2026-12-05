@@ -26,6 +26,12 @@ GOLD_SCHEMA = "gold"
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("period_key_present", "period_key IS NOT NULL AND fiscal_year IS NOT NULL AND fiscal_month IS NOT NULL")
+@dp.expect("assets_present", "total_assets IS NOT NULL")
+@dp.expect("liabilities_present", "total_liabilities IS NOT NULL")
+@dp.expect("equity_consistency", "total_equity = total_assets - total_liabilities")
+
 def balance_sheet_monthly():
     """
     Builds monthly balance sheet from trial balance.

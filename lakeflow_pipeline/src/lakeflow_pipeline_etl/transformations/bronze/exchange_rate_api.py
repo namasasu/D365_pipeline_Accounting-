@@ -60,6 +60,13 @@ def fetch_latest_rates(max_attempts=3):
         "delta.autoOptimize.autoCompact": "true"
     }
 )
+# Advisory data-quality checks (governance framework §6, Phase 1)
+@dp.expect("valid_rate", "EXCHANGERATE IS NOT NULL AND EXCHANGERATE > 0")
+@dp.expect("usd_target_currency", "TOCURRENCYCODE = 'USD'")
+@dp.expect("liveapi_rate_type", "EXCHANGERATETYPEID = 'LiveAPI'")
+@dp.expect("source_currency_present", "FROMCURRENCYCODE IS NOT NULL AND LENGTH(FROMCURRENCYCODE) = 3")
+@dp.expect("quote_timestamp_present", "RATE_QUOTE_TIMESTAMP IS NOT NULL")
+
 def exchange_rate_api():
     """
     Fetches the latest live exchange rates and lands them in bronze.
