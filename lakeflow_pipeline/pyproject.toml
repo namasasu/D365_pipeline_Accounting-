@@ -16,9 +16,13 @@ dev = [
     "pytest",
     "ruff",
     "databricks-dlt",
-    "databricks-connect>=16.4,<16.5",
+    # Must match the serverless runtime's own client (Spark 4.2.0 ships
+    # databricks-connect 19.1) - an older client changes Spark Connect query
+    # plans and blocks pipeline environment-version enablement
+    # (FINGERPRINT_MISMATCH, observed 2026-12-05).
+    "databricks-connect>=19.1,<19.2",
     "ipykernel",
-]
+] 
 
 [project.scripts]
 main = "lakeflow_pipeline.main:main"

@@ -22,8 +22,12 @@ resources:
           - glob:
               include: ../src/lakeflow_pipeline_etl/tests/**
 
-      environment:
-        dependencies:
-          # We include every dependency defined by pyproject.toml by defining an editable environment
-          # that points to the folder where pyproject.toml is deployed.
-          - --editable ${workspace.file_path}
+      # NOTE (2026-12-05): no `environment` block on purpose. The editable
+      # pip environment (databricks-connect 16.4) could not be enabled on this
+      # pipeline: the enablement safety check failed FINGERPRINT_MISMATCH on 5
+      # flows because the pip client changes Spark Connect query plans, and a
+      # failed enablement blocks ALL pipeline updates until the setting is
+      # removed. Nothing needs it: the SDP test framework (pytest,
+      # pyspark.pipelines.testing, test_spark) ships in the serverless runtime.
+      # Dev-only Python deps (pytest, ruff, databricks-connect 19.1) live in
+      # pyproject.toml [dependency-groups] for local laptop use, not here.
