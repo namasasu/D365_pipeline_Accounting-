@@ -31,7 +31,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(_RUNNER_FILE)))
 
 from dq_rules import (  # noqa: E402
     CATALOG, RESULTS_TABLE, SUMMARY_TABLE, FRESHNESS_SLA_HOURS,
-    GOLD_FRESHNESS_PROXY, SEVERITY_WEIGHTS, LAYER_WEIGHTS, SCORE_TARGET,
+    GOLD_FRESHNESS_PROXY, GOLD_FRESHNESS_PROXY_FILTER, SEVERITY_WEIGHTS,
+    LAYER_WEIGHTS, SCORE_TARGET,
     ESCALATION_CONSECUTIVE_FAILURES, TS_COL, DATASETS, RECON_RULES,
 )
 
@@ -374,9 +375,13 @@ def main():
     ensure_storage()
 
     # Gold freshness proxy: computed once, reused for every gold dataset.
+    # Partition-pruned scan — see dq_rules.GOLD_FRESHNESS_PROXY_FILTER
+    # (Query Insights 2026-12-06: posting_year filter keeps the scan off the
+    # full 36-partition history without changing MAX(_ingestion_timestamp)).
     proxy_layer, proxy_table, proxy_ts = GOLD_FRESHNESS_PROXY
     gold_fresh_hours = hours_since(_scalar(
-        f"SELECT MAX({proxy_ts}) FROM {_full(proxy_layer, proxy_table)}"))
+        f"SELECT MAX({proxy_ts}) FROM {_full(proxy_layer, proxy_table)} "
+        f"WHERE {GOLD_FRESHNESS_PROXY_FILTER}"))
 
     results = []
     for ds in DATASETS:

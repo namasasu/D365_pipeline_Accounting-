@@ -46,6 +46,12 @@ GOLD = "gold"
 # same pipeline update as gold) — see GOLD_FRESHNESS_PROXY.
 FRESHNESS_SLA_HOURS = {BRONZE: 26, SILVER: 28, GOLD: 30}
 GOLD_FRESHNESS_PROXY = (SILVER, "fact_general_ledger", "_ingestion_timestamp")
+# Partition filter for the proxy scan (Query Insights 2026-12-06: the freshness
+# scan was reading all 36 posting_year/posting_month partitions). Verified
+# 2026-12-06: the MV refresh rewrites every posting year together (2024–2026
+# all carry the same newest _ingestion_timestamp), so pruning to the two most
+# recent posting years preserves MAX(_ingestion_timestamp) exactly.
+GOLD_FRESHNESS_PROXY_FILTER = "posting_year >= YEAR(CURRENT_DATE()) - 1"
 
 # Scoring model (test-model doc §6)
 SEVERITY_WEIGHTS = {"CRITICAL": 3, "HIGH": 2, "WARN": 1}

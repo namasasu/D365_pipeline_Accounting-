@@ -40,7 +40,19 @@ resources:
             alert_on_last_attempt: false
             no_alert_for_canceled_runs: false
             no_alert_for_skipped_runs: false
-      environments:
-        - environment_key: default
-          spec:
-            environment_version: "5"
+        - depends_on:
+            - task_key: refresh_pipeline
+          email_notifications:
+            on_failure:
+              - tatendasasu@gmail.com
+            on_start:
+              - tatendasasu@gmail.com
+            on_success:
+              - tatendasasu@gmail.com
+          notification_settings:
+            alert_on_last_attempt: false
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
+          run_job_task:
+            job_id: 387433232204021
+          task_key: Finance_dq
