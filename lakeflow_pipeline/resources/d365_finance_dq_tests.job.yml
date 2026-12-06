@@ -1,0 +1,48 @@
+# Post-pipeline data-quality test job — implements docs/data-quality-test-model.md.
+#
+# Runs the DQ test suite (src/lakeflow_pipeline_etl/data_quality/dq_runner.py)
+# automatically after every successful run of d365_finance_daily_refresh (the
+# job that runs the pipeline). This workspace's Jobs API has no native
+# pipeline-completion trigger, so the chain is: pipeline task completes in the
+# refresh job -> job_completion trigger (if_status: SUCCESS) starts this job.
+#
+# Blocking semantics: on any CRITICAL rule failure the runner raises, this run
+# terminates FAILED, the on-failure email fires, and dq_run_summary records the
+# pipeline output as untrusted. Manual runs (Run now) are always possible for
+# ad-hoc validation after manual pipeline updates.
+resources:
+  jobs:
+    d365_finance_dq_tests:
+      name: d365_finance_dq_tests
+
+      triggers:
+        - job_completion:
+            # Fire after each new successful completion of the daily refresh job.
+            jobs:
+              - job_id: ${resources.jobs.d365_finance_daily_refresh.id}
+                workspace_id: "7474646597377800"
+            if_status: SUCCESS
+          # Dev-mode deploys pause triggers by default; keep this one armed so
+          # the DQ tests always follow the (unpaused) daily refresh.
+          pause_status: UNPAUSED
+
+      tasks:
+        - task_key: run_dq_tests
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/lakeflow_pipeline_etl/data_quality/dq_runner.py
+          # No retries: a critical DQ failure is a data problem, not transient.
+          max_retries: 0
+          email_notifications:
+            on_failure:
+              - tatendasasu@gmail.com
+          notification_settings:
+            alert_on_last_attempt: true
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
+
+      # Serverless compute (same environment as the daily refresh job).
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"

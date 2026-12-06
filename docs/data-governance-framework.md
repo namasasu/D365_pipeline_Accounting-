@@ -99,12 +99,18 @@ The pipeline uses the `pyspark.pipelines` (`dp`) module — `@dp.expect` (adviso
 | silver | ≤ 28h | warn → drop after settling | fix source or rule |
 | gold | ≤ 30h | warn (drop for key-constraint violations) | alert + review |
 
+### Post-pipeline DQ test model — IMPLEMENTED 2026-12-06
+
+`docs/data-quality-test-model.md` implements this pillar's standards as an automated post-pipeline test suite: a separate job (triggered on successful completion of `d365_finance_daily_refresh`) that tests all 33 datasets against the agreed §6 standards — the SLAs above, PK/uniqueness constraints, fact→dim referential integrity, domain validity, row-count floors, and cross-layer gold↔silver reconciliation — records results and a quality score in governed tables (`solarafrica_finance.data_quality`), and fails the DQ run (alert + block) on any critical breach. Design approved 2026-12-06 (baseline-first rollout; HIGH→CRITICAL escalation after 3 consecutive failures).
+
+**Live since 2026-12-06 (dev):** job `d365_finance_dq_tests` (id 387433232204021) runs 203 rules over the 33 datasets after every successful refresh; results in `solarafrica_finance.data_quality.{dq_test_results,dq_run_summary}` (tagged `layer=quality`). Baseline: 0 critical failures, score 99.4, PASSED. As-built deviations and BYOD recalibration list: see the test-model doc §12.
+
 ## 7. Pillar 3 — Metadata & Cataloging
 
 ### Tag taxonomy (governed tags at catalog level, applied to schemas/tables)
 | Tag | Values | Applied to |
 | --- | --- |
-| `layer` | bronze / silver / gold / ml / synthetic | all schemas + tables |
+| `layer` | bronze / silver / gold / ml / synthetic / quality | all schemas + tables (`quality` = DQ test results, added 2026-12-06) |
 | `source_system` | d365_fo / open_er_api / synthetic | bronze tables, ml |
 | `contains_pii` | true / false | silver customer & contact tables, bronze cust_table |
 | `data_classification` | financial_confidential / internal / public | all (inherit catalog default) |
