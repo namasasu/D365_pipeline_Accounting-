@@ -11,9 +11,9 @@ resources:
           interval: 4
           unit: DAYS
         # Unpaused (2026-12-06): the dev pipeline owns the tables and runs the
-        # daily refresh (keeping live FX rates fresh); the DQ test job
-        # (d365_finance_dq_tests) triggers on this job's successful completion,
-        # so this schedule must stay armed for that chain to fire.
+        # refresh (keeping live FX rates fresh); the Finance_dq task below runs
+        # the DQ test job (d365_finance_dq_tests) after each successful refresh
+        # — the single trigger path (job_completion trigger removed 2026-12-06).
         pause_status: UNPAUSED
 
       #email_notifications:
