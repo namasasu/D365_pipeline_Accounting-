@@ -12,7 +12,7 @@ resources:
         # NOTE: the job *name* says 'daily' from the original intent — set
         # interval: 1 for true daily runs (e.g. to keep the FX-freshness SLA).
         periodic:
-          interval: 4
+          interval: 1
           unit: DAYS
         # Unpaused (2026-12-06): the dev pipeline owns the tables and runs the
         # refresh (keeping live FX rates fresh). Chain (2026-12-07): run_tests
@@ -23,9 +23,9 @@ resources:
         # double-runs).
         pause_status: UNPAUSED
 
-      #email_notifications:
-      #  on_failure:
-      #    - your_email@example.com
+      email_notifications:
+        on_failure:
+          - tatendasasu@gmail.com
 
       parameters:
         - name: catalog
@@ -63,7 +63,7 @@ resources:
           email_notifications:
             on_failure:
               - tatendasasu@gmail.com
-          max_retries: 2
+          max_retries: 4
           min_retry_interval_millis: 1200000
           notification_settings:
             alert_on_last_attempt: false
