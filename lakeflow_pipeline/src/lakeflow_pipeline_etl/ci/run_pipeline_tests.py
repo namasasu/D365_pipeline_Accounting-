@@ -78,7 +78,7 @@ def main():
     w = WorkspaceClient()
 
     # A test-only update cannot start while another update is active on the
-    # pipeline (ResourceConflict). Wait out any in-flight update first —
+    # pipeline (ResourceConflict). Wait out any in-flight update first -
     # e.g. an orphaned test update from a canceled run, or a manual refresh.
     idle_waited = 0
     while True:

@@ -97,14 +97,14 @@ The trial balance aggregates all general ledger transactions by account and peri
 ## Critical Business Rule: Period vs Cumulative Balances
 
 ### Balance Sheet Accounts (Assets, Liabilities, Equity)
-✅ **CUMULATIVE** balances from inception using window functions
+- **CUMULATIVE** balances from inception using window functions
 
 **Why?** Balance sheet accounts represent a snapshot of what the company owns and owes at a point in time. These balances must be carried forward month-to-month.
 
 **Example:** If you have $10K cash in January and add $5K in February, February balance = $15K (not $5K).
 
 ### P&L Accounts (Revenue, Expense)
-✅ **PERIOD** balances (monthly only)
+- **PERIOD** balances (monthly only)
 
 **Why?** P&L accounts measure performance during a period. They conceptually "reset" each fiscal year.
 
@@ -194,7 +194,7 @@ Revenue
 
 ## Important Filter
 
-⚠️ **Trial balance filter**: `financial_statement = 'Profit & Loss'`
+**Trial balance filter**: `financial_statement = 'Profit & Loss'`
 
 Note: The synthetic data uses **"Profit & Loss"** (with ampersand), not "Profit and Loss".
 
@@ -305,16 +305,16 @@ Assets
 
 ## Critical Design Decision: Equity Calculation
 
-### ⚠️ Why Equity is Calculated, Not Summed
+### Why Equity is Calculated, Not Summed
 
 In this pipeline, equity is **calculated using the accounting equation** rather than summed from equity accounts in the trial balance.
 
 **Reason:** Equity accounts only appear in the trial balance for months when transactions are posted. To show equity in every month requires carrying forward balances, which needs complex month-spine logic. Using the accounting equation (`Equity = Assets - Liabilities`) ensures:
 
-✅ Equity appears in every month  
-✅ Accounting equation always balances  
-✅ No complex month-spine logic required  
-✅ Mathematically guaranteed to be correct
+- Equity appears in every month  
+- Accounting equation always balances  
+- No complex month-spine logic required  
+- Mathematically guaranteed to be correct
 
 ## Formulas
 
@@ -687,9 +687,9 @@ The pipeline implements **two distinct aggregation strategies**:
 
 ### 2. Equity Calculation Method
 Equity is **calculated** using `Assets - Liabilities` rather than summed from the trial balance:
-* ✅ Equity appears in every period
-* ✅ No complex month-spine logic
-* ✅ Mathematically guaranteed correctness
+* Equity appears in every period
+* No complex month-spine logic
+* Mathematically guaranteed correctness
 
 ### 3. Window Functions
 Extensive use of Spark window functions:
@@ -712,11 +712,11 @@ Expectations validate:
 
 ## Pipeline Health Checks
 
-✅ **Trial Balance**: Verify debits = credits at aggregate level  
-✅ **Income Statement**: Check filter uses 'Profit & Loss' (with ampersand)  
-✅ **Balance Sheet**: Confirm accounting_equation_variance = 0  
-✅ **Financial KPIs**: Validate source joins are INNER (AR is CROSS)  
-✅ **Ratios**: Check for NULL in ROE/ROA when equity/assets = 0
+- **Trial Balance**: Verify debits = credits at aggregate level  
+- **Income Statement**: Check filter uses 'Profit & Loss' (with ampersand)  
+- **Balance Sheet**: Confirm accounting_equation_variance = 0  
+- **Financial KPIs**: Validate source joins are INNER (AR is CROSS)  
+- **Ratios**: Check for NULL in ROE/ROA when equity/assets = 0
 
 ## Related Files
 

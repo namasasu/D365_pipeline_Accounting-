@@ -6,7 +6,7 @@ Executes the rule catalog in dq_rules.py after every pipeline run and writes:
   - solarafrica_finance.data_quality.dq_test_results  (one row per rule per run)
   - solarafrica_finance.data_quality.dq_run_summary    (one row per run + scores)
 
-Blocking semantics (approved design 2026-12-06): if any CRITICAL rule fails —
+Blocking semantics (approved design 2026-12-06): if any CRITICAL rule fails -
 or a HIGH rule fails for the ESCALATION_CONSECUTIVE_FAILURES-th consecutive
 run - the runner raises, so the job run terminates FAILED, the on-failure
 email fires, and dq_run_summary.overall_status records the pipeline output as

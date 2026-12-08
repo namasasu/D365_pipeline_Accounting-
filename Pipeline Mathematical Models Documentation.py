@@ -885,9 +885,9 @@
 # MAGIC ### 2. Calculated Equity
 # MAGIC
 # MAGIC Equity is **calculated** using the accounting equation (`Assets - Liabilities`) rather than summed from the trial balance:
-# MAGIC * ✅ Equity appears in every period
-# MAGIC * ✅ No complex month-spine logic
-# MAGIC * ✅ Mathematically guaranteed correctness
+# MAGIC * Equity appears in every period
+# MAGIC * No complex month-spine logic
+# MAGIC * Mathematically guaranteed correctness
 # MAGIC
 # MAGIC ### 3. Defensive Programming
 # MAGIC
@@ -952,32 +952,32 @@
 # MAGIC
 # MAGIC ### Data Quality
 # MAGIC
-# MAGIC ✅ Trial balance must balance (debits = credits)  
-# MAGIC ✅ All accounts properly classified (BS vs P&L, Asset vs Liability, etc.)  
-# MAGIC ✅ Transactions posted to correct periods  
-# MAGIC ✅ Source system data complete and accurate
+# MAGIC - Trial balance must balance (debits = credits)  
+# MAGIC - All accounts properly classified (BS vs P&L, Asset vs Liability, etc.)  
+# MAGIC - Transactions posted to correct periods  
+# MAGIC - Source system data complete and accurate
 # MAGIC
 # MAGIC ### Calculation Accuracy
 # MAGIC
-# MAGIC ✅ Formulas match documented business logic  
-# MAGIC ✅ Window functions partition and order correctly  
-# MAGIC ✅ Period vs cumulative logic applied appropriately  
-# MAGIC ✅ Defensive programming prevents failures
+# MAGIC - Formulas match documented business logic  
+# MAGIC - Window functions partition and order correctly  
+# MAGIC - Period vs cumulative logic applied appropriately  
+# MAGIC - Defensive programming prevents failures
 # MAGIC
 # MAGIC ### Business Alignment
 # MAGIC
-# MAGIC ✅ Metrics answer actual business questions  
-# MAGIC ✅ Thresholds reflect company risk tolerance  
-# MAGIC ✅ Health indicators guide decision-making  
-# MAGIC ✅ Reports focus executive attention on key issues
+# MAGIC - Metrics answer actual business questions  
+# MAGIC - Thresholds reflect company risk tolerance  
+# MAGIC - Health indicators guide decision-making  
+# MAGIC - Reports focus executive attention on key issues
 # MAGIC
 # MAGIC ## Pipeline Health Checks
 # MAGIC
-# MAGIC ✅ **Trial Balance**: Verify debits = credits at aggregate level  
-# MAGIC ✅ **Income Statement**: Check P&L filter uses 'Profit & Loss' (with ampersand)  
-# MAGIC ✅ **Balance Sheet**: Confirm accounting_equation_variance = 0  
-# MAGIC ✅ **Financial KPIs**: Validate all source joins are INNER (except AR which is CROSS)  
-# MAGIC ✅ **Ratios**: Check for NULL in ROE/ROA when equity/assets = 0
+# MAGIC - **Trial Balance**: Verify debits = credits at aggregate level  
+# MAGIC - **Income Statement**: Check P&L filter uses 'Profit & Loss' (with ampersand)  
+# MAGIC - **Balance Sheet**: Confirm accounting_equation_variance = 0  
+# MAGIC - **Financial KPIs**: Validate all source joins are INNER (except AR which is CROSS)  
+# MAGIC - **Ratios**: Check for NULL in ROE/ROA when equity/assets = 0
 # MAGIC
 # MAGIC ## Related Documentation
 # MAGIC
