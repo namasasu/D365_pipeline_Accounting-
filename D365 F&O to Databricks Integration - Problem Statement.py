@@ -168,10 +168,10 @@
 # MAGIC
 # MAGIC ### 6.1 Where we are (December 2026)
 # MAGIC
-# MAGIC * ✅ Full medallion pipeline operational on the synthetic D365 replica (~715k rows; 5,000 customers, 2,000 projects, 100,000 invoices, 200,000 project transactions).
-# MAGIC * ✅ Automated chain **tests → refresh → DQ** deployed and verified end-to-end (all stages SUCCESS; DQ 99.68% PASSED).
-# MAGIC * ✅ DQ suite calibrated: clean baseline 99.68%, messy-data stress behavior documented.
-# MAGIC * ✅ Synthetic data is fully regenerable (clean + messy variants) — the current datasets will **not** be deleted during the transition.
+# MAGIC *  Full medallion pipeline operational on the synthetic D365 replica (~715k rows; 5,000 customers, 2,000 projects, 100,000 invoices, 200,000 project transactions).
+# MAGIC *  Automated chain **tests → refresh → DQ** deployed and verified end-to-end (all stages SUCCESS; DQ 99.68% PASSED).
+# MAGIC *  DQ suite calibrated: clean baseline 99.68%, messy-data stress behavior documented.
+# MAGIC *  Synthetic data is fully regenerable (clean + messy variants) — the current datasets will **not** be deleted during the transition.
 # MAGIC
 # MAGIC ### 6.2 What's next
 # MAGIC

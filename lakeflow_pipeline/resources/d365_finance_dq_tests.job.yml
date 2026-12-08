@@ -1,10 +1,10 @@
-# Post-pipeline data-quality test job — implements docs/data-quality-test-model.md.
+# Post-pipeline data-quality test job - implements docs/data-quality-test-model.md.
 #
 # Runs the DQ test suite (src/lakeflow_pipeline_etl/data_quality/dq_runner.py)
 # automatically after every successful pipeline refresh. The chain is defined
 # in d365_finance_daily_refresh.job.yml: its Finance_dq task (run_job_task)
 # starts this job once the refresh_pipeline task succeeds. Do NOT also add a
-# job_completion trigger here — that would run the DQ suite twice per refresh
+# job_completion trigger here - that would run the DQ suite twice per refresh
 # (deduplicated 2026-12-06).
 #
 # Blocking semantics: on any CRITICAL rule failure the runner raises, this run

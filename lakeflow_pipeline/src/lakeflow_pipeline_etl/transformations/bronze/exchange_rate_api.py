@@ -7,7 +7,7 @@ including all African currencies used by the organization.
 
 The provider refreshes rates daily. Every pipeline refresh re-fetches the
 latest snapshot, so this table always holds the current rates (full refresh,
-no history retained — add an append flow if rate history is needed later).
+no history retained - add an append flow if rate history is needed later).
 
 Source: https://open.er-api.com/v6/latest/USD
 Target: solarafrica_finance.bronze_raw.exchange_rate_api

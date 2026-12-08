@@ -1,5 +1,5 @@
 """
-DQ Test Runner — D365 F&O Finance Platform
+DQ Test Runner - D365 F&O Finance Platform
 ============================================
 
 Executes the rule catalog in dq_rules.py after every pipeline run and writes:
@@ -8,7 +8,7 @@ Executes the rule catalog in dq_rules.py after every pipeline run and writes:
 
 Blocking semantics (approved design 2026-12-06): if any CRITICAL rule fails —
 or a HIGH rule fails for the ESCALATION_CONSECUTIVE_FAILURES-th consecutive
-run — the runner raises, so the job run terminates FAILED, the on-failure
+run - the runner raises, so the job run terminates FAILED, the on-failure
 email fires, and dq_run_summary.overall_status records the pipeline output as
 untrusted. DQ_ENFORCE_BLOCKING=false switches to observe-only mode.
 
@@ -209,12 +209,12 @@ def evaluate_dataset(ds, gold_fresh_hours, results):
 
     # --- Vitals (one shared aggregate query) ----------------------------------
     # Placeholder datasets (empty by design until BYOD lands real data) get their
-    # existence/freshness rules marked SKIPPED — never silently passed, excluded
-    # from scoring — while FK/domain rules stay armed for the first real rows.
+    # existence/freshness rules marked SKIPPED - never silently passed, excluded
+    # from scoring - while FK/domain rules stay armed for the first real rows.
     placeholder = ds.get("placeholder", False)
     add("ROW-COUNT", "completeness", "HIGH",
         "SKIPPED" if placeholder else ("PASSED" if v.row_count > 0 else "FAILED"),
-        "placeholder — empty until BYOD" if placeholder else v.row_count, "> 0 rows",
+        "placeholder - empty until BYOD" if placeholder else v.row_count, "> 0 rows",
         "§6 dead-extract detection")
     if pk_cols:
         add("PK-NULL", "completeness", "CRITICAL",
@@ -375,7 +375,7 @@ def main():
     ensure_storage()
 
     # Gold freshness proxy: computed once, reused for every gold dataset.
-    # Partition-pruned scan — see dq_rules.GOLD_FRESHNESS_PROXY_FILTER
+    # Partition-pruned scan - see dq_rules.GOLD_FRESHNESS_PROXY_FILTER
     # (Query Insights 2026-12-06: posting_year filter keeps the scan off the
     # full 36-partition history without changing MAX(_ingestion_timestamp)).
     proxy_layer, proxy_table, proxy_ts = GOLD_FRESHNESS_PROXY
@@ -426,7 +426,7 @@ def main():
         raise RuntimeError(
             f"DQ BLOCKED: {critical_failures} critical failure(s). "
             f"Critical rules: {failed_critical}. Escalated (>= {ESCALATION_CONSECUTIVE_FAILURES} "
-            f"consecutive failures): {escalated}. Pipeline output marked untrusted — "
+            f"consecutive failures): {escalated}. Pipeline output marked untrusted - "
             f"see {RESULTS_TABLE} run_id={RUN_ID}.")
     if critical_failures > 0:
         print(f"[DQ] OBSERVE MODE: {critical_failures} critical failure(s) recorded, not blocking.")

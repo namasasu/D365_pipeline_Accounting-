@@ -1,11 +1,11 @@
 """
-Data Quality Rule Catalog — D365 F&O Finance Platform
+Data Quality Rule Catalog - D365 F&O Finance Platform
 =========================================================
 
 Implements docs/data-quality-test-model.md (design approved 2026-12-06) and the
 data-quality standards agreed in docs/data-governance-framework.md §6 (Pillar 2).
 
-This module is pure declarative data — no Spark. The companion dq_runner.py
+This module is pure declarative data - no Spark. The companion dq_runner.py
 expands these specs into concrete test rules and executes them after each
 pipeline run (job d365_finance_dq_tests, triggered on successful completion of
 d365_finance_daily_refresh).
@@ -24,7 +24,7 @@ Dataset spec keys:
 Rule families the runner derives from each spec (severities per the test-model doc §5):
   PK-NULL  (CRITICAL, completeness)  PK-NULL (uniqueness sibling below)
   PK-DUP   (CRITICAL, uniqueness)
-  ROW-COUNT>0 (HIGH, completeness) — DEAD_EXTRACT
+  ROW-COUNT>0 (HIGH, completeness) - DEAD_EXTRACT
   TS-NULL  (HIGH, completeness)     FRESH (CRITICAL, freshness, layer SLA)
   ORPHAN-* (CRITICAL, referential)  per fk
   DATE-FK  (HIGH, referential)      per date_fk column
@@ -43,7 +43,7 @@ GOLD = "gold"
 # Framework §6 quality SLA per layer: hours between run time and the newest
 # _ingestion_timestamp. Gold tables carry no timestamp column, so gold
 # freshness is proxied through silver.fact_general_ledger (refreshed in the
-# same pipeline update as gold) — see GOLD_FRESHNESS_PROXY.
+# same pipeline update as gold) - see GOLD_FRESHNESS_PROXY.
 FRESHNESS_SLA_HOURS = {BRONZE: 26, SILVER: 28, GOLD: 30}
 GOLD_FRESHNESS_PROXY = (SILVER, "fact_general_ledger", "_ingestion_timestamp")
 # Partition filter for the proxy scan (Query Insights 2026-12-06: the freshness
@@ -69,7 +69,7 @@ TS_COL = "_ingestion_timestamp"
 # ---------------------------------------------------------------------------
 
 DATASETS = [
-    # ---------------- bronze_raw (11) — D365 BYOD extracts + live FX API -------
+    # ---------------- bronze_raw (11) - D365 BYOD extracts + live FX API -------
     # RECID is the D365 surrogate record id (verified present on all 10 D365
     # bronze tables); the FX API snapshot keys on FROMCURRENCYCODE.
     dict(layer=BRONZE, name="cust_invoice_jour", pk=["RECID"]),
@@ -91,9 +91,9 @@ DATASETS = [
     dict(layer=BRONZE, name="proj_table", pk=["RECID"]),
     dict(layer=BRONZE, name="proj_trans_posting", pk=["RECID"]),
 
-    # ---------------- silver (13) — conformed analytics layer -----------------
+    # ---------------- silver (13) - conformed analytics layer -----------------
     # Currency FK columns differ per fact (currency / currency_code /
-    # transaction_currency / invoice_currency / currency_id) — verified against
+    # transaction_currency / invoice_currency / currency_id) - verified against
     # information_schema 2026-12-06.
     dict(layer=SILVER, name="dim_currency", pk=["currency_code"], ts=None,
          row_floor=(160, "HIGH"),
@@ -201,7 +201,7 @@ DATASETS = [
                  "WHERE invoice_amount IS NULL OR invoice_amount <= 0",
              threshold="0 violations", framework_ref="§6 silver amount rules")]),
 
-    # ---------------- gold (9) — curated BI layer -------------------------------
+    # ---------------- gold (9) - curated BI layer -------------------------------
     # No gold table carries an ingestion timestamp: the runner emits one
     # GD-FRESH rule per gold dataset using GOLD_FRESHNESS_PROXY (silver
     # fact_general_ledger, refreshed in the same pipeline update as gold).
@@ -213,7 +213,7 @@ DATASETS = [
                   threshold="0 violations", framework_ref="§6 gold KPI rules"),
              # WARN: synthetic cumulative balance-sheet accounts drive total_assets
              # negative in some periods (5 rows at 2026-12-06 baseline). Recorded,
-             # never blocks or escalates — recalibrate to HIGH at BYOD go-live.
+             # never blocks or escalates - recalibrate to HIGH at BYOD go-live.
              dict(id="RATIO-ASSETS-POSITIVE", dimension="validity", severity="WARN",
                   sql=f"SELECT COUNT(*) FROM {CATALOG}.{GOLD}.accounting_ratios_monthly "
                       "WHERE total_assets < 0",
@@ -275,7 +275,7 @@ DATASETS = [
 # pass_if_le = required relative tolerance (fraction, e.g. 0.005 = 0.5%).
 # NOTE (verified against gold source code 2026-12-06):
 # - income_statement_monthly is built from gold.trial_balance_monthly (Revenue
-#   accounts, ABS(net_balance)), NOT from invoices — so the IS↔TB check below
+#   accounts, ABS(net_balance)), NOT from invoices - so the IS↔TB check below
 #   replaces the doc's original IS↔invoice comparison, which would false-
 #   positive by construction.
 # - ar_aging_summary and revenue_by_customer_monthly aggregate

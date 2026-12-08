@@ -9,7 +9,7 @@ resources:
 
       trigger:
         # Run every 4 days, exactly four days from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
-        # NOTE: the job *name* says 'daily' from the original intent — set
+        # NOTE: the job *name* says 'daily' from the original intent - set
         # interval: 1 for true daily runs (e.g. to keep the FX-freshness SLA).
         periodic:
           interval: 1
@@ -18,7 +18,7 @@ resources:
         # refresh (keeping live FX rates fresh). Chain (2026-12-07): run_tests
         # gates refresh_pipeline on the pytest suite (test-only update), then
         # the Finance_dq task runs the DQ test job (d365_finance_dq_tests)
-        # after each successful refresh — the single trigger path (the DQ
+        # after each successful refresh - the single trigger path (the DQ
         # job's job_completion trigger was removed 2026-12-06 to avoid
         # double-runs).
         pause_status: UNPAUSED

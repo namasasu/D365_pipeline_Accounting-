@@ -18,7 +18,7 @@ Exit code 0 (task SUCCESS, refresh may proceed) only when the update state
 is COMPLETED and at least one test reported PASSED. Anything else fails the
 task, which stops the job chain before the pipeline refresh runs.
 
-NOTE: on success the script must return normally — do NOT sys.exit() even
+NOTE: on success the script must return normally - do NOT sys.exit() even
 with 0. The serverless task wrapper runs the file via IPython and treats an
 uncaught SystemExit (including SystemExit(0)) as a task failure
 ("SystemExit: 0", observed 2026-12-07). On failure it raises RuntimeError
@@ -88,7 +88,7 @@ def main():
         if idle_waited >= TIMEOUT_SECONDS:
             print(f"ERROR: pipeline still busy (latest update {st}) after {idle_waited}s; aborting")
             return 1
-        print(f"Pipeline busy (latest update {st}) — waiting for it to finish")
+        print(f"Pipeline busy (latest update {st}) - waiting for it to finish")
         time.sleep(POLL_SECONDS)
         idle_waited += POLL_SECONDS
 
@@ -139,11 +139,11 @@ def main():
         return 1
     if not passed:
         print(
-            "ERROR: no passing tests reported — check that the pipeline's "
+            "ERROR: no passing tests reported - check that the pipeline's "
             "testing.sources still points at the tests folder"
         )
         return 1
-    print("Pipeline tests PASSED — downstream refresh may proceed")
+    print("Pipeline tests PASSED - downstream refresh may proceed")
     return 0
 
 
@@ -154,5 +154,5 @@ if __name__ == "__main__":
         # SystemExit (even SystemExit(0)) as a task failure. Fail loudly with
         # a readable error instead; a clean return ends the task SUCCESS.
         raise RuntimeError(
-            "Pipeline test gate FAILED — see the task log above for the failed tests"
+            "Pipeline test gate FAILED - see the task log above for the failed tests"
         )
