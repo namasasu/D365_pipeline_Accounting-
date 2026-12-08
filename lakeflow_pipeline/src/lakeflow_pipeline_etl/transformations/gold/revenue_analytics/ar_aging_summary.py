@@ -84,29 +84,17 @@ def ar_aging_summary():
         .otherwise(5)
     )
     
-    # Aggregate by customer and aging bucket
-    ar_by_bucket = invoices_with_aging.groupBy(
-        "customer_id",
-        "aging_bucket_code",
-        "aging_bucket_sort"
-    ).agg(
-        sum("invoice_amount").alias("bucket_amount"),
-        count("*").alias("bucket_invoice_count")
-    )
-    
-    # Pivot aging buckets into columns
-    ar_pivoted = ar_by_bucket.groupBy("customer_id").pivot("aging_bucket_code", ["CURRENT", "0-30", "31-60", "61-90", "90+"]).agg(
-        F.first("bucket_amount").alias("amount")
-    ).withColumn(
-        "current_amount", F.coalesce(col("CURRENT"), lit(0))
-    ).withColumn(
-        "overdue_0_30", F.coalesce(col("`0-30`"), lit(0))
-    ).withColumn(
-        "overdue_31_60", F.coalesce(col("`31-60`"), lit(0))
-    ).withColumn(
-        "overdue_61_90", F.coalesce(col("`61-90`"), lit(0))
-    ).withColumn(
-        "overdue_90_plus", F.coalesce(col("`90+`"), lit(0))
+    # Aggregate aging buckets into per-customer columns via conditional sums.
+    # (Replaces GroupedData.pivot, which is unsupported inside declarative
+    # pipeline datasets and raised the unsupported_operation warning on every
+    # update. Values are identical: sum of invoice_amount per aging bucket,
+    # with 0 for buckets the customer has no invoices in.)
+    ar_pivoted = invoices_with_aging.groupBy("customer_id").agg(
+        F.coalesce(F.sum(F.when(col("aging_bucket_code") == "CURRENT", col("invoice_amount"))), lit(0.0)).alias("current_amount"),
+        F.coalesce(F.sum(F.when(col("aging_bucket_code") == "0-30", col("invoice_amount"))), lit(0.0)).alias("overdue_0_30"),
+        F.coalesce(F.sum(F.when(col("aging_bucket_code") == "31-60", col("invoice_amount"))), lit(0.0)).alias("overdue_31_60"),
+        F.coalesce(F.sum(F.when(col("aging_bucket_code") == "61-90", col("invoice_amount"))), lit(0.0)).alias("overdue_61_90"),
+        F.coalesce(F.sum(F.when(col("aging_bucket_code") == "90+", col("invoice_amount"))), lit(0.0)).alias("overdue_90_plus")
     )
     
     # Calculate total outstanding and percentages

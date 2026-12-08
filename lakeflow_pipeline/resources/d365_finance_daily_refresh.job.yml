@@ -1,4 +1,6 @@
 # Daily refresh job for the D365 F&O finance pipeline.
+# Runs the full chain in order: unit tests (test gate) -> pipeline refresh ->
+# data quality analysis (d365_finance_dq_tests job via the Finance_dq task).
 
 resources:
   jobs:
@@ -6,14 +8,19 @@ resources:
       name: d365_finance_daily_refresh
 
       trigger:
-        # Run this job every day, exactly one day from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
+        # Run every 4 days, exactly four days from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
+        # NOTE: the job *name* says 'daily' from the original intent — set
+        # interval: 1 for true daily runs (e.g. to keep the FX-freshness SLA).
         periodic:
           interval: 4
           unit: DAYS
         # Unpaused (2026-12-06): the dev pipeline owns the tables and runs the
-        # refresh (keeping live FX rates fresh); the Finance_dq task below runs
-        # the DQ test job (d365_finance_dq_tests) after each successful refresh
-        # — the single trigger path (job_completion trigger removed 2026-12-06).
+        # refresh (keeping live FX rates fresh). Chain (2026-12-07): run_tests
+        # gates refresh_pipeline on the pytest suite (test-only update), then
+        # the Finance_dq task runs the DQ test job (d365_finance_dq_tests)
+        # after each successful refresh — the single trigger path (the DQ
+        # job's job_completion trigger was removed 2026-12-06 to avoid
+        # double-runs).
         pause_status: UNPAUSED
 
       #email_notifications:
@@ -27,10 +34,32 @@ resources:
           default: ${var.schema}
 
       tasks:
+        # 1) Unit-test gate: runs the pytest suites (src/.../tests) as a
+        #    test-only pipeline update (isolated schema, mocked inputs, real
+        #    datasets untouched). A failing test ends the update FAILED, which
+        #    fails this task, so the refresh below never runs on broken code.
+        - task_key: run_tests
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/lakeflow_pipeline_etl/ci/run_pipeline_tests.py
+            parameters:
+              - ${resources.pipelines.d365_finance_etl.id}
+          # No retries: a test failure is a code problem, not transient.
+          max_retries: 0
+          email_notifications:
+            on_failure:
+              - tatendasasu@gmail.com
+          notification_settings:
+            alert_on_last_attempt: true
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
+
+        # 2) Pipeline refresh (only runs if the test gate passed).
         - task_key: refresh_pipeline
+          depends_on:
+            - task_key: run_tests
           pipeline_task:
             pipeline_id: ${resources.pipelines.d365_finance_etl.id}
-
           email_notifications:
             on_failure:
               - tatendasasu@gmail.com
@@ -40,8 +69,13 @@ resources:
             alert_on_last_attempt: false
             no_alert_for_canceled_runs: false
             no_alert_for_skipped_runs: false
-        - depends_on:
+
+        # 3) Data quality analysis on the refreshed data.
+        - task_key: Finance_dq
+          depends_on:
             - task_key: refresh_pipeline
+          run_job_task:
+            job_id: 387433232204021
           email_notifications:
             on_failure:
               - tatendasasu@gmail.com
@@ -53,6 +87,9 @@ resources:
             alert_on_last_attempt: false
             no_alert_for_canceled_runs: false
             no_alert_for_skipped_runs: false
-          run_job_task:
-            job_id: 387433232204021
-          task_key: Finance_dq
+
+      # Serverless environment for the run_tests gate (same as the DQ job).
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
