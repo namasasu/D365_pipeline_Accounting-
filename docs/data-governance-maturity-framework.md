@@ -187,7 +187,7 @@ Log each reassessment as a new dated row appended to section 9 below, keeping th
 
 | Date | D1 | D2 | D3 | D4 | D5 | D6 | Composite | Assessor | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | 2.0 | 2.5 | 4.0 | 3.0 | 2.0 | 3.0 | 2.75 | Genie (agent), evidence live-verified | Baseline; weakest links D1/D5 |
+| 2026-12-09 | 2.0 | 2.5 | 4.0 | 3.0 | 2.0 | 3.0 | 2.75 | evidence live-verified | Baseline; weakest links D1/D5 |
 
 ## 10. Deviations & Notes
 
