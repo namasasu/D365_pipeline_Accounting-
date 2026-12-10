@@ -24,18 +24,18 @@ BRONZE_SCHEMA = "bronze_raw"
     # NOTE: MVs do not support ALTER ... SET MASK (verified); masks must be declared
     # here in the schema DDL. Update this DDL if the source schema evolves (BYOD).
     schema="""
-        customer_id STRING,
-        customer_name STRING MASK solarafrica_finance.default.mask_name,
-        customer_group STRING,
-        country STRING,
-        city STRING MASK solarafrica_finance.default.mask_city,
-        payment_terms STRING,
-        customer_currency STRING,
-        credit_limit BIGINT MASK solarafrica_finance.default.mask_credit,
-        is_blocked BOOLEAN,
-        account_status STRING,
-        modified_datetime TIMESTAMP,
-        _ingestion_timestamp TIMESTAMP
+        customer_id STRING COMMENT 'Primary key: customer account number (ACCOUNTNUM), trimmed',
+        customer_name STRING MASK solarafrica_finance.default.mask_name COMMENT 'Customer display name (PII, masked outside data_engineers/finance)',
+        customer_group STRING COMMENT 'D365 customer group code (CUSTGROUP) for classification and pricing',
+        country STRING COMMENT 'Two-letter ISO country code, uppercased',
+        city STRING MASK solarafrica_finance.default.mask_city COMMENT 'Customer city (PII, masked outside data_engineers/finance)',
+        payment_terms STRING COMMENT 'D365 payment terms code (PAYMTERMID), e.g. Net30',
+        customer_currency STRING COMMENT 'Default billing currency, ISO code uppercased',
+        credit_limit BIGINT MASK solarafrica_finance.default.mask_credit COMMENT 'Maximum credit extended to the customer (PII, masked outside data_engineers/finance)',
+        is_blocked BOOLEAN COMMENT 'True when the customer is blocked for new transactions (BLOCKED = 1)',
+        account_status STRING COMMENT 'Human-readable account status: Active or Blocked',
+        modified_datetime TIMESTAMP COMMENT 'Last modified timestamp from source (MODIFIEDDATETIME)',
+        _ingestion_timestamp TIMESTAMP COMMENT 'Row ingestion timestamp set by the pipeline'
     """,
     table_properties={
         "delta.enableChangeDataFeed": "true",

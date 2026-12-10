@@ -93,8 +93,17 @@ def _scalar(sql):
 
 def ensure_storage():
     """Idempotently create the results schema and tables (owned by this job, not the pipeline)."""
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.data_quality "
-              "COMMENT 'Post-pipeline data-quality test results (docs/data-quality-test-model.md)'")
+    # Existence pre-check instead of CREATE SCHEMA IF NOT EXISTS: in the serverless
+    # spark_python_task environment the driver still issues a raw createSchema call
+    # for the IF NOT EXISTS form, which Unity Catalog fails with SCHEMA_ALREADY_EXISTS
+    # on every run (audit finding A1-1, docs/audit-findings.md). Checking first never
+    # emits the doomed call. CREATE TABLE IF NOT EXISTS does not have this problem.
+    schema_exists = _scalar(
+        f"SELECT COUNT(*) FROM {CATALOG}.information_schema.schemata "
+        f"WHERE catalog_name = '{CATALOG}' AND schema_name = 'data_quality'")
+    if not schema_exists:
+        spark.sql(f"CREATE SCHEMA {CATALOG}.data_quality "
+                  "COMMENT 'Post-pipeline data-quality test results (docs/data-quality-test-model.md)'")
     spark.sql(f"""
         CREATE TABLE IF NOT EXISTS {RESULTS_TABLE} (
             run_id STRING COMMENT 'DQ run identifier (dq_YYYYmmdd_HHMMSS)',
