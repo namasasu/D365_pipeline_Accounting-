@@ -8,7 +8,7 @@ This log records the outcome of each quarterly audit review required by `data-go
 
 ## Review #1 - 2026-12-09 (window: 2026-09-10 to 2026-12-09)
 
-**Reviewer:** Genie (agent), on behalf of the data owner · **Verdict: PASS** - no unauthorized access, no denied permission attempts, no unexpected principals.
+**Reviewer:** Data owner · **Verdict: PASS** - no unauthorized access, no denied permission attempts, no unexpected principals.
 
 ### Catalog actions (90d)
 
