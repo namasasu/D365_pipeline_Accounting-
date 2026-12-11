@@ -97,7 +97,7 @@ The key words MUST, MUST NOT, SHALL, SHOULD, and MAY are used as defined in RFC 
 ### 4.6 Audit & Compliance (AUD)
 
 - **AUD-1.** A quarterly audit review MUST run using the saved audit query pack (Catalog Actions 90d; Denied or Failed Access 90d) against `system.access.audit`. Findings MUST be logged in `docs/audit-findings.md` with severity and remediation notes. *Status: review #1 completed 2026-12-09, PASS with 2 advisory findings.*
-- **AUD-2.** Compliance scope per data class: financial tables are in scope for SOX; PII columns are in scope for GDPR. The scope statement MUST be reviewed whenever new tables or PII surfaces are added.
+- **AUD-2.** Compliance scope per data class: financial tables are in scope for SOX; PII columns are in scope for GDPR and POPIA (Protection of Personal Information Act 4 of 2013) - the condition-to-control mapping is `data-governance-framework.md` §8 (POPIA compliance mapping). The scope statement MUST be reviewed whenever new tables or PII surfaces are added.
 - **AUD-3.** The quarterly review also MUST confirm (via UC lineage) that the only writers to bronze/silver/gold remain pipeline-associated principals.
 - **AUD-4.** Unexpected principals touching `solarafrica_finance`, or any denied/failed access pattern, MUST be treated as an incident (§4.9).
 - **AUD-5.** Non-idempotent create errors that pollute the audit trail (DQ runner, synthetic generator; advisory findings from review #1) SHOULD be eliminated in code; until then they are tolerated with a documented note.
@@ -108,6 +108,7 @@ The key words MUST, MUST NOT, SHALL, SHOULD, and MAY are used as defined in RFC 
 - **LIF-2.** Retention positions for finance records (e.g. GL/journal data retained 7 years for SOX-aligned finance practice) MUST be documented and enforced via retention clauses once real BYOD data lands. Until documented, Delta defaults (time travel + VACUUM) apply.
 - **LIF-3.** Synthetic datasets are permanent test fixtures: retained, tagged, and excluded from retention aging. `synthetic_data_messy` is additionally the deliberate bad-data fixture for DQ testing and MUST NOT be "cleaned up" without a logged exception.
 - **LIF-4.** The FX rate snapshot (`bronze_raw.exchange_rate_api`) is full-refresh with no history; if rate history becomes a business need, an append flow MUST be added rather than ad-hoc copies.
+- **LIF-5.** Personal information MUST NOT be retained longer than necessary for the purpose (POPIA s13/s20). When the LIF-2 retention schedule is finalized, it MUST state when customer PII is deleted or de-identified, and reconcile POPIA deletion duties with SOX-aligned finance retention (open item in `data-governance-framework.md` §8).
 
 ### 4.8 Change Management (CHG)
 
@@ -123,6 +124,7 @@ The key words MUST, MUST NOT, SHALL, SHOULD, and MAY are used as defined in RFC 
 - **INC-2.** Freshness and DQ breaches MUST be investigated the same business day; the staleness alerts and job-failure notifications are the delivery channel (email destination on record).
 - **INC-3.** Every incident MUST be logged with cause, resolution, and any policy clause violated; incidents that reveal a policy gap MUST produce a policy or framework amendment at the next review.
 - **INC-4.** A mask or access-control malfunction is a security incident: investigate immediately, restrict access if needed, and record in the audit findings log.
+- **INC-5.** A confirmed compromise of personal information (POPIA s22) MUST be escalated to the Data Owner immediately; the Data Owner MUST notify the Information Regulator and affected data subjects as soon as reasonably possible. The platform's role is evidence preservation (audit trail, lineage) and the same-day response required by INC-2. The breach-notification runbook (contacts, timeline) is an open BYOD item in `data-governance-framework.md` §8.
 
 ### 4.10 External Data Sources (EXT)
 
@@ -168,3 +170,4 @@ Policy health is measured by the maturity framework, not by this document. Each 
 | Version | Date | Change | Approver |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-10 | Initial draft, derived from framework, maturity baseline, and live controls | Pending Data Owner approval |
+| 0.2 | 2026-12-11 | POPIA alignment: AUD-2 scope extended, INC-5 breach notification added, LIF-5 retention duty added; framework §8 POPIA mapping added | Pending Data Owner approval |

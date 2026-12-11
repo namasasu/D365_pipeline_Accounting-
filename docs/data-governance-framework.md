@@ -137,11 +137,49 @@ Existing catalog tags (`organization`, `project`, `compliance`, `sla_target`) re
 - Keep Delta time-travel/VACUUM defaults for bronze (recovery); record a decision on finance record retention (e.g. 7 years for GL/journal data) and enforce via retention clauses once real BYOD data lands.
 - Lifecycle: empty `silver_cleansed` / `gold_curated` schemas dropped 2026-12-05; keep `default` for ad-hoc; `synthetic_data` retained explicitly as test fixture with `layer=synthetic` tagging.
 
-### SOX / GDPR readiness (pre-BYOD checklist)
+### SOX / GDPR / POPIA readiness (pre-BYOD checklist)
 1. Column masks on all customer PII fields - **before** first real load.
 2. ABAC policy enforcing `data_classification` on denied principals.
 3. Audit query pack saved as a query asset for repeatable quarterly review.
 4. Provenance: `exchange_rate_source` + `exchange_rate_date` already record FX provenance (done); extend `_ingestion_timestamp`-based lineage documentation.
+
+### POPIA compliance mapping (Protection of Personal Information Act 4 of 2013) - added 2026-12-11
+
+POPIA governs the processing of personal information of natural persons by a responsible party (SolarAfrica). The D365 F&O finance platform receives and processes customer personal information from D365 BYOD (verified PII surface: customer name, city, country, account number, credit terms - see `pii-masks-abac-design.md`). The framework already implements most of what POPIA's eight conditions for lawful processing require; the mapping below records the control-to-condition alignment and the residual gaps. Legal interpretation and sign-off remain with the Data Owner and counsel.
+
+#### Eight conditions for lawful processing (POPIA ss10-25)
+
+| # | POPIA condition | Act section | Platform control | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Accountability | s19 | Data Owner + RACI (§4); binding policy clauses (OWN domain); decisions recorded in repo docs/Git (OWN-4); quarterly audit review (AUD-1) | In place |
+| 2 | Processing limitation (lawful, minimal) | ss10-12, s26 | Only finance-relevant D365 fields are ingested; no email/phone/bank columns land (verified PII surface); all known PII columns masked before real data (CLS-3); `contains_pii` governed tagging | In place for current surface; re-verify at BYOD |
+| 3 | Purpose specification | s13 | Purpose documented in §1 (financial reporting and analytics); business glossary defines consumer-facing use (MET-3) | Purpose documented; retention limit pending (LIF-2) |
+| 4 | Further processing limitation | s14 | Silver/gold derivations serve the same finance-analytics purpose; a new processing purpose requires a policy amendment (CHG-5) | In place |
+| 5 | Information quality | s15 | 203-rule DQ suite over all 33 datasets; SDP expectations in-DDL; freshness SLAs and breach alerts; cross-layer reconciliation (DQ-1 to DQ-5) | Live; strongest mapping |
+| 6 | Openness | ss17-18 | Platform-side transparency: full silver/gold column documentation and glossary. Data-subject notification at collection happens in D365, outside this platform | Partial; business responsibility |
+| 7 | Security safeguards | s19 | Column masks 6/6 codified in SDP DDL; governed tags (`data_classification`, `contains_pii`); group-based grants model (ACC); audit query pack incl. denied/failed access; pipeline-only bronze writes verified via lineage (AUD-3) | Masks live; consumer grants blocked on SCIM groups (EX-02); SP ownership open (OWN-2) |
+| 8 | Data subject participation | ss23-25 | Access and correction requests are served from D365 as system of record; platform lineage + audit trail evidence what was processed and by whom | Process to be documented with the D365 team |
+
+#### Additional POPIA obligations
+
+| Obligation | Act section | Platform position |
+| --- | --- | --- |
+| Breach notification | ss21-22 | Policy INC-5 (added 2026-12-11): confirmed compromise of personal information escalates to the Data Owner, who notifies the Information Regulator and affected data subjects as soon as reasonably possible; platform preserves audit evidence. Full runbook to be drafted at BYOD go-live |
+| Destruction of records | s20 | LIF-2 retention decision (7-year finance retention) must state when customer PII is deleted or de-identified, reconciling POPIA deletion duties with SOX-aligned retention - open item with counsel |
+| Register of processing activities + Information Officer | s55 | Business responsibility: SolarAfrica's Information Officer must register the D365 BYOD data flow; this framework and the policy are the evidence base |
+| Cross-border transfers | s72 | Azure/Databricks processing region must be recorded; if personal information leaves South Africa, the s72 conditions (data-subject consent, contractual necessity, or adequate protection in the recipient country) must be assessed. Workspace region confirmation is open |
+| Prior authorization | s57 | If BYOD lands unique identifiers (e.g. SA identity numbers) or special/children's personal information, prior authorization from the Information Regulator may be required; verify the column list in the first BYOD week (already on the DQ recalibration list) |
+
+Enforcement context: POPIA offences carry fines up to R10 million and/or imprisonment (s85), and the Information Regulator may issue enforcement notices - non-compliance exposure is material.
+
+#### Open POPIA items
+
+1. Confirm the workspace/Azure hosting region and record it for the s72 cross-border assessment (data engineering).
+2. Draft the breach-notification runbook with Information Regulator contact details (Data Owner, at BYOD go-live).
+3. s55 register entry + Information Officer alignment (Data Owner).
+4. Resolve the s20 deletion vs. SOX 7-year retention interplay (Data Owner + counsel).
+5. ~~Update the catalog-level tag `compliance=SOX_GDPR` to include POPIA~~ - **done 2026-12-11** (user-approved): catalog tag is now `compliance=SOX_GDPR_POPIA`, verified via `information_schema.catalog_tags`.
+6. Scan BYOD columns for unique identifiers / special personal information in the first week of real data (data engineering; part of DQ-5 recalibration).
 
 ## 9. Implementation Roadmap
 
